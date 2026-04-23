@@ -2,6 +2,8 @@
 
 > **© 2024 Gunjan Rani. All Rights Reserved. Unauthorized use or copying is strictly prohibited.**
 
+**[🔴 Live Preview → Click Here](https://gunnu1106.github.io/medibot-healthcare/healthcare-chatbot.html)**
+
 An AI-powered healthcare chatbot for hospitals that supports Hindi + English, emergency detection, appointment booking, and symptom analysis — built with Node.js, Express, and Groq (LLaMA 3.3 70B).
 
 ---
