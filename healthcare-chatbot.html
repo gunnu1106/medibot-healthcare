@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediBot — Smart Healthcare Assistant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f0f4f8;
+  --white: #ffffff;
+  --primary: #0066cc;
+  --primary-dark: #004d99;
+  --primary-light: #e8f0fe;
+  --secondary: #00b894;
+  --danger: #e74c3c;
+  --danger-light: #fdecea;
+  --warning: #f39c12;
+  --warning-light: #fef9e7;
+  --text: #1a1a2e;
+  --text-secondary: #5a6a7a;
+  --border: #d1dbe6;
+  --shadow: 0 4px 24px rgba(0,102,204,0.10);
+  --shadow-lg: 0 8px 40px rgba(0,102,204,0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--primary);
+  color: white;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-logo {
+  width: 40px; height: 40px;
+  background: white;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.topbar-title { font-size: 20px; font-weight: 700; }
+.topbar-subtitle { font-size: 12px; opacity: 0.85; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.lang-btn {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.lang-btn:hover, .lang-btn.active { background: white; color: var(--primary); }
+.emergency-btn {
+  background: var(--danger);
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  animation: pulse-red 2s infinite;
+}
+@keyframes pulse-red {
+  0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(231,76,60,0); }
+}
+
+/* ── MAIN LAYOUT ── */
+.main { display: flex; flex: 1; height: calc(100vh - 65px); overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 280px;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.sidebar-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.quick-action {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+}
+.quick-action:hover { background: var(--primary-light); border-color: var(--primary); }
+.quick-action.active { background: var(--primary-light); border-color: var(--primary); }
+.quick-action-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.quick-action-text { font-size: 13px; font-weight: 500; }
+.quick-action-sub { font-size: 11px; color: var(--text-secondary); }
+
+/* Status card */
+.status-card {
+  background: linear-gradient(135deg, #e8f5e9, #f0f4f8);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--secondary);
+  display: inline-block;
+  margin-right: 6px;
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.3 } }
+.status-text { font-size: 12px; font-weight: 600; color: var(--secondary); }
+
+/* Symptom tags */
+.symptom-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.symptom-tag {
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid rgba(0,102,204,0.2);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+.symptom-tag:hover { background: var(--primary); color: white; }
+
+/* ── CHAT AREA ── */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Chat header */
+.chat-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chat-header-left { display: flex; align-items: center; gap: 12px; }
+.bot-avatar {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  position: relative;
+}
+.bot-online {
+  position: absolute;
+  bottom: 2px; right: 2px;
+  width: 10px; height: 10px;
+  background: var(--secondary);
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.chat-header-name { font-size: 15px; font-weight: 700; }
+.chat-header-status { font-size: 12px; color: var(--secondary); font-weight: 500; }
+.chat-header-actions { display: flex; gap: 8px; }
+.header-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 5px;
+  transition: all 0.2s;
+}
+.header-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+/* Chat messages */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.chat-messages::-webkit-scrollbar { width: 6px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Message bubbles */
+.msg { display: flex; gap: 10px; max-width: 75%; }
+.msg.bot { align-self: flex-start; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+.msg.user .msg-avatar { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+.msg-content { display: flex; flex-direction: column; gap: 4px; }
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  position: relative;
+}
+.msg.bot .msg-bubble {
+  background: var(--white);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.msg.user .msg-bubble {
+  background: var(--primary);
+  border-bottom-right-radius: 4px;
+  color: white;
+}
+.msg-time { font-size: 11px; color: var(--text-secondary); padding: 0 4px; }
+.msg.user .msg-time { text-align: right; }
+
+/* Special message cards */
+.msg-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow);
+}
+.msg-card-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.msg-card-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.msg-card-item:last-child { border-bottom: none; padding-bottom: 0; }
+.severity-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: auto;
+}
+.severity-low { background: #e8f5e9; color: #2e7d32; }
+.severity-medium { background: var(--warning-light); color: #e65100; }
+.severity-high { background: var(--danger-light); color: var(--danger); }
+
+/* Option buttons */
+.msg-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.msg-option-btn {
+  background: var(--white);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.msg-option-btn:hover { background: var(--primary); color: white; }
+
+/* Emergency card */
+.emergency-card {
+  background: var(--danger-light);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-top: 8px;
+}
+.emergency-card-title { color: var(--danger); font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.emergency-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--danger);
+  letter-spacing: 2px;
+}
+.emergency-desc { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.call-btn {
+  background: var(--danger);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: all 0.2s;
+}
+.call-btn:hover { background: #c0392b; transform: scale(1.02); }
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+}
+.typing-dots {
+  display: flex; gap: 4px;
+  background: var(--white);
+  padding: 12px 16px;
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow);
+}
+.typing-dot {
+  width: 8px; height: 8px;
+  background: var(--border);
+  border-radius: 50%;
+  animation: typing 1.4s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing {
+  0%,60%,100% { transform: translateY(0); background: var(--border); }
+  30% { transform: translateY(-6px); background: var(--primary); }
+}
+
+/* ── INPUT AREA ── */
+.chat-input-area {
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 16px 20px;
+}
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 8px 8px 8px 16px;
+  transition: border-color 0.2s;
+}
+.input-row:focus-within { border-color: var(--primary); }
+.chat-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  resize: none;
+  outline: none;
+  max-height: 100px;
+  min-height: 24px;
+  line-height: 1.5;
+}
+.chat-input::placeholder { color: #aab4be; }
+.input-actions { display: flex; gap: 6px; align-items: center; }
+.input-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+.voice-btn { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+.voice-btn:hover { background: var(--primary-light); color: var(--primary); }
+.voice-btn.recording { background: var(--danger); color: white; animation: pulse-red 1s infinite; }
+.send-btn { background: var(--primary); color: white; }
+.send-btn:hover { background: var(--primary-dark); transform: scale(1.05); }
+
+.input-hints {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.input-hint {
+  background: var(--primary-light);
+  color: var(--primary);
+  border: none;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.input-hint:hover { background: var(--primary); color: white; }
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  width: 300px;
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.right-panel-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.right-panel-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+/* Vital signs */
+.vitals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vital-card {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+.vital-icon { font-size: 22px; margin-bottom: 4px; }
+.vital-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+.vital-unit { font-size: 10px; color: var(--text-secondary); }
+.vital-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
+.vital-status { font-size: 10px; font-weight: 700; margin-top: 4px; }
+.vital-normal { color: var(--secondary); }
+.vital-warning { color: var(--warning); }
+
+/* Nearby hospitals */
+.hospital-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.hospital-card:hover { border-color: var(--primary); background: var(--primary-light); }
+.hospital-icon {
+  width: 40px; height: 40px;
+  background: var(--danger-light);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.hospital-name { font-size: 13px; font-weight: 600; }
+.hospital-dist { font-size: 11px; color: var(--text-secondary); }
+.hospital-open { font-size: 11px; font-weight: 600; color: var(--secondary); }
+
+/* Appointment slot */
+.slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.time-slot {
+  padding: 8px;
+  text-align: center;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.time-slot:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+.time-slot.booked { background: var(--border); color: var(--text-secondary); cursor: not-allowed; text-decoration: line-through; }
+.time-slot.available { color: var(--secondary); border-color: rgba(0,184,148,0.3); background: #f0fdf8; }
+
+/* Progress bar */
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 480px;
+  max-width: 90vw;
+  box-shadow: var(--shadow-lg);
+  animation: modal-in 0.3s ease;
+}
+@keyframes modal-in {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-secondary); }
+
+/* Form */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+.form-input, .form-select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-input:focus, .form-select:focus { border-color: var(--primary); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-btn {
+  width: 100%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+.form-btn:hover { background: var(--primary-dark); }
+
+/* Notification toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  display: flex; align-items: center; gap: 8px;
+  transform: translateX(200%);
+  transition: transform 0.3s ease;
+}
+.toast.show { transform: translateX(0); }
+.toast.success { background: var(--secondary); }
+.toast.error { background: var(--danger); }
+
+/* Accessibility controls */
+.accessibility-bar {
+  background: #1a1a2e;
+  color: white;
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+/* ── MUSIC PLAYER ── */
+.music-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 24px;
+  padding: 4px 12px 4px 6px;
+  margin-left: auto;
+}
+.music-play-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--secondary, #00b894);
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.music-play-btn:hover { transform: scale(1.1); }
+.music-play-btn.playing { background: #fd79a8; animation: music-pulse 1.5s infinite; }
+@keyframes music-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(253,121,168,0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(253,121,168,0); }
+}
+.music-track-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  min-width: 80px;
+}
+.music-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+.music-bar {
+  width: 3px;
+  background: #00b894;
+  border-radius: 2px;
+  height: 4px;
+  transition: height 0.1s;
+}
+.music-bar.active { animation: bar-dance 0.6s infinite alternate; background: #74b9ff; }
+.music-bar:nth-child(1) { animation-delay: 0s; }
+.music-bar:nth-child(2) { animation-delay: 0.1s; }
+.music-bar:nth-child(3) { animation-delay: 0.2s; }
+.music-bar:nth-child(4) { animation-delay: 0.3s; }
+.music-bar:nth-child(5) { animation-delay: 0.15s; }
+@keyframes bar-dance {
+  from { height: 3px; }
+  to   { height: 14px; }
+}
+.music-vol {
+  width: 55px;
+  height: 3px;
+  accent-color: #74b9ff;
+  cursor: pointer;
+}
+.music-track-select {
+  background: rgba(255,255,255,0.12);
+  border: none;
+  color: white;
+  font-size: 11px;
+  border-radius: 8px;
+  padding: 2px 4px;
+  cursor: pointer;
+  outline: none;
+}
+.music-track-select option { background: #1a1a2e; color: white; }
+.access-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+.access-btn:hover { background: rgba(255,255,255,0.25); }
+.access-btn.active { background: var(--primary); border-color: var(--primary); }
+
+/* High contrast mode */
+body.high-contrast {
+  --bg: #000;
+  --white: #111;
+  --text: #fff;
+  --border: #444;
+  --primary-light: rgba(0,102,204,0.3);
+}
+
+/* Large text mode */
+body.large-text .msg-bubble,
+body.large-text .chat-input,
+body.large-text .msg-option-btn { font-size: 18px; }
+body.large-text .quick-action-text { font-size: 16px; }
+
+/* Kiosk mode */
+body.kiosk-mode .sidebar { display: none; }
+body.kiosk-mode .right-panel { display: none; }
+body.kiosk-mode .chat-area { max-width: 100%; }
+
+/* Responsive */
+@media (max-width: 1100px) { .right-panel { display: none; } }
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .topbar { padding: 10px 16px; }
+  .topbar-title { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Accessibility Bar -->
+<div class="accessibility-bar">
+  <span>♿ Accessibility:</span>
+  <button class="access-btn" onclick="toggleFeature('large-text', this)">🔤 Large Text</button>
+  <button class="access-btn" onclick="toggleFeature('high-contrast', this)">◑ High Contrast</button>
+  <button class="access-btn" onclick="toggleFeature('kiosk-mode', this)">🖥️ Kiosk Mode</button>
+
+  <!-- Music Player -->
+  <div class="music-player">
+    <button class="music-play-btn" id="musicPlayBtn" onclick="toggleMusic()" title="Play/Pause Music">▶</button>
+    <div class="music-visualizer" id="musicViz">
+      <div class="music-bar" id="mb1"></div>
+      <div class="music-bar" id="mb2"></div>
+      <div class="music-bar" id="mb3"></div>
+      <div class="music-bar" id="mb4"></div>
+      <div class="music-bar" id="mb5"></div>
+    </div>
+    <select class="music-track-select" id="trackSelect" onchange="changeTrack(this.value)">
+      <option value="healing">🌿 Healing</option>
+      <option value="calm">🌊 Calm</option>
+      <option value="nature">🌲 Nature</option>
+      <option value="meditation">🧘 Meditation</option>
+      <option value="piano">🎹 Soft Piano</option>
+    </select>
+    <span class="music-track-name" id="musicTrackName">Healing Vibes</span>
+    <input type="range" class="music-vol" id="musicVol" min="0" max="1" step="0.05" value="0.3" oninput="setVolume(this.value)" title="Volume">
+    🔊
+  </div>
+</div>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">🏥</div>
+    <div>
+      <div class="topbar-title">MediBot — Smart Healthcare Assistant</div>
+      <div class="topbar-subtitle">AI-Powered | Available in Hindi & English | Free Service</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="lang-btn active" onclick="setLang('en', this)">EN</button>
+    <button class="lang-btn" onclick="setLang('hi', this)">हि</button>
+    <button class="emergency-btn" onclick="openEmergency()">🚨 Emergency</button>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="status-card">
+        <span class="status-dot"></span>
+        <span class="status-text">MediBot Online — Ready to Help</span>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:4px">
+          Avg. response: &lt; 2 seconds
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Quick Actions</div>
+      <div class="quick-action active" onclick="quickAction('symptom')">
+        <div class="quick-action-icon" style="background:#e8f0fe">🤒</div>
+        <div>
+          <div class="quick-action-text">Check Symptoms</div>
+          <div class="quick-action-sub">AI symptom analysis</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="quickAction('appointment')">
+        <div class="quick-action-icon" style="background:#e8f5e9">📅</div>
+        <div>
+          <div class="quick-action-text">Book Appointment</div>
+          <div class="quick-action-sub">Available slots today</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="quickAction('medicine')">
+        <div class="quick-action-icon" style="background:#fff3e0">💊</div>
+        <div>
+          <div class="quick-action-text">Medicine Info</div>
+          <div class="quick-action-sub">Dosage & interactions</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="quickAction('firstaid')">
+        <div class="quick-action-icon" style="background:#fdecea">🩹</div>
+        <div>
+          <div class="quick-action-text">First Aid Guide</div>
+          <div class="quick-action-sub">Step-by-step help</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="quickAction('mentalhealth')">
+        <div class="quick-action-icon" style="background:#f3e5f5">🧠</div>
+        <div>
+          <div class="quick-action-text">Mental Health</div>
+          <div class="quick-action-sub">Stress & wellness check</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="quickAction('lab')">
+        <div class="quick-action-icon" style="background:#e0f7fa">🧪</div>
+        <div>
+          <div class="quick-action-text">Lab Reports</div>
+          <div class="quick-action-sub">Understand your results</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Common Symptoms</div>
+      <div class="symptom-tags">
+        <span class="symptom-tag" onclick="sendSymptom('Fever')">🌡️ Fever</span>
+        <span class="symptom-tag" onclick="sendSymptom('Headache')">🤕 Headache</span>
+        <span class="symptom-tag" onclick="sendSymptom('Cough')">😷 Cough</span>
+        <span class="symptom-tag" onclick="sendSymptom('Chest Pain')">💔 Chest Pain</span>
+        <span class="symptom-tag" onclick="sendSymptom('Vomiting')">🤢 Vomiting</span>
+        <span class="symptom-tag" onclick="sendSymptom('Back Pain')">🦴 Back Pain</span>
+        <span class="symptom-tag" onclick="sendSymptom('Rash')">🔴 Skin Rash</span>
+        <span class="symptom-tag" onclick="sendSymptom('Dizziness')">😵 Dizziness</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Help Line Numbers</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
+          <span>🚑</span> <strong>Ambulance: 108</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
+          <span>🏥</span> <strong>Health Helpline: 104</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
+          <span>🧠</span> <strong>Mental Health: 14416</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
+          <span>🆘</span> <strong>Emergency: 112</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="bot-avatar">
+          🤖
+          <div class="bot-online"></div>
+        </div>
+        <div>
+          <div class="chat-header-name">MediBot AI</div>
+          <div class="chat-header-status">● Online — Responds instantly</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="header-btn" onclick="openModal('appointment-modal')">📅 Book Appointment</button>
+        <button class="header-btn" onclick="clearChat()">🗑️ Clear Chat</button>
+        <button class="header-btn" onclick="downloadChat()">⬇️ Download</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <!-- Welcome message -->
+      <div class="msg bot">
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-content">
+          <div class="msg-bubble">
+            <strong>Namaste! 🙏 Welcome to MediBot</strong><br><br>
+            Main aapka AI healthcare assistant hoon. Main aapki help kar sakta hoon:<br><br>
+            • 🤒 <strong>Symptom check</strong> karne mein<br>
+            • 📅 <strong>Doctor appointment</strong> book karne mein<br>
+            • 💊 <strong>Medicine information</strong> dene mein<br>
+            • 🩹 <strong>First aid guidance</strong> mein<br>
+            • 🏥 <strong>Nearby hospital</strong> dhundhne mein<br><br>
+            Please note: <em>Yeh AI assistance hai, emergency mein turant 108 call karein.</em>
+          </div>
+          <div class="msg-options">
+            <button class="msg-option-btn" onclick="sendOption('Check my symptoms')">🤒 Check Symptoms</button>
+            <button class="msg-option-btn" onclick="sendOption('Book a doctor appointment')">📅 Book Appointment</button>
+            <button class="msg-option-btn" onclick="sendOption('Find nearby hospital')">🏥 Nearby Hospital</button>
+            <button class="msg-option-btn" onclick="sendOption('Medicine information')">💊 Medicine Info</button>
+          </div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+      <div class="input-row">
+        <textarea
+          class="chat-input"
+          id="chatInput"
+          placeholder="Apna symptom ya sawaal yahan likhein... (Hindi ya English mein)"
+          rows="1"
+          onkeydown="handleKeyDown(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <div class="input-actions">
+          <button class="input-btn voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice Input">🎤</button>
+          <button class="input-btn send-btn" onclick="sendMessage()" title="Send">➤</button>
+        </div>
+      </div>
+      <div class="input-hints">
+        <button class="input-hint" onclick="setInput('Mujhe bukhaar hai aur sar mein dard hai')">Bukhaar + Dard</button>
+        <button class="input-hint" onclick="setInput('Chest mein dard ho raha hai')">Chest Pain</button>
+        <button class="input-hint" onclick="setInput('Kal ke liye appointment chahiye')">Appointment</button>
+        <button class="input-hint" onclick="setInput('Paracetamol kitni dose leni chahiye')">Medicine Dose</button>
+        <button class="input-hint" onclick="setInput('Nazar ke doctor kab milenge')">Eye Doctor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="right-panel-section">
+      <div class="right-panel-title">Patient Vitals Input</div>
+      <div class="vitals-grid">
+        <div class="vital-card">
+          <div class="vital-icon">❤️</div>
+          <div class="vital-value">72</div>
+          <div class="vital-unit">BPM</div>
+          <div class="vital-label">Heart Rate</div>
+          <div class="vital-status vital-normal">Normal</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-icon">🩺</div>
+          <div class="vital-value">120/80</div>
+          <div class="vital-unit">mmHg</div>
+          <div class="vital-label">Blood Pressure</div>
+          <div class="vital-status vital-normal">Normal</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-icon">🌡️</div>
+          <div class="vital-value">98.6</div>
+          <div class="vital-unit">°F</div>
+          <div class="vital-label">Temperature</div>
+          <div class="vital-status vital-normal">Normal</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-icon">💨</div>
+          <div class="vital-value">98%</div>
+          <div class="vital-unit">SpO2</div>
+          <div class="vital-label">Oxygen Level</div>
+          <div class="vital-status vital-normal">Normal</div>
+        </div>
+      </div>
+      <button class="form-btn" style="margin-top:12px; padding:10px; font-size:13px;" onclick="openModal('vitals-modal')">📊 Update Vitals</button>
+    </div>
+
+    <div class="right-panel-section">
+      <div class="right-panel-title">Nearby Hospitals</div>
+      <div class="hospital-card" onclick="showHospitalDir('City General Hospital')">
+        <div class="hospital-icon">🏥</div>
+        <div>
+          <div class="hospital-name">City General Hospital</div>
+          <div class="hospital-dist">📍 0.8 km away</div>
+          <div class="hospital-open">✅ Open 24/7</div>
+        </div>
+      </div>
+      <div class="hospital-card" onclick="showHospitalDir('Apollo Clinic')">
+        <div class="hospital-icon">🏥</div>
+        <div>
+          <div class="hospital-name">Apollo Clinic</div>
+          <div class="hospital-dist">📍 1.2 km away</div>
+          <div class="hospital-open">✅ Open till 9 PM</div>
+        </div>
+      </div>
+      <div class="hospital-card" onclick="showHospitalDir('Govt. District Hospital')">
+        <div class="hospital-icon">🏥</div>
+        <div>
+          <div class="hospital-name">Govt. District Hospital</div>
+          <div class="hospital-dist">📍 2.1 km away</div>
+          <div class="hospital-open" style="color:var(--warning)">⚠️ Closed — Opens 8 AM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel-section">
+      <div class="right-panel-title">Today's Appointments</div>
+      <div class="slot-grid">
+        <div class="time-slot booked">9:00</div>
+        <div class="time-slot booked">9:30</div>
+        <div class="time-slot available" onclick="bookSlot('10:00')">10:00</div>
+        <div class="time-slot available" onclick="bookSlot('10:30')">10:30</div>
+        <div class="time-slot booked">11:00</div>
+        <div class="time-slot available" onclick="bookSlot('11:30')">11:30</div>
+        <div class="time-slot available" onclick="bookSlot('2:00 PM')">2:00</div>
+        <div class="time-slot booked">2:30</div>
+        <div class="time-slot available" onclick="bookSlot('3:00 PM')">3:00</div>
+      </div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-top:8px; display:flex; gap:12px;">
+        <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;background:#e2e8f0;border-radius:2px;display:inline-block"></span> Booked</span>
+        <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;background:#f0fdf8;border:1px solid rgba(0,184,148,0.3);border-radius:2px;display:inline-block"></span> Available</span>
+      </div>
+    </div>
+
+    <div class="right-panel-section">
+      <div class="right-panel-title">Wellness Score</div>
+      <div style="text-align:center; padding: 8px 0;">
+        <div style="font-size:40px; font-weight:800; color:var(--secondary)">82</div>
+        <div style="font-size:12px; color:var(--text-secondary)">/ 100 — Good Health</div>
+        <div class="progress-bar" style="margin-top:10px;">
+          <div class="progress-fill" style="width:82%; background: linear-gradient(90deg, var(--secondary), var(--primary))"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-overlay" id="appointment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📅 Book Appointment</div>
+      <button class="modal-close" onclick="closeModal('appointment-modal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Patient Name *</label>
+        <input type="text" class="form-input" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number *</label>
+        <input type="tel" class="form-input" placeholder="10-digit number">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Age</label>
+        <input type="number" class="form-input" placeholder="Age">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select class="form-select">
+          <option>Select</option>
+          <option>Male / पुरुष</option>
+          <option>Female / महिला</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Department / Specialist</label>
+      <select class="form-select">
+        <option>General Physician / सामान्य चिकित्सक</option>
+        <option>Cardiologist / हृदय रोग विशेषज्ञ</option>
+        <option>Orthopedic / हड्डी रोग</option>
+        <option>Gynecologist / स्त्री रोग</option>
+        <option>Pediatrician / बाल रोग</option>
+        <option>Dermatologist / त्वचा रोग</option>
+        <option>Eye Specialist / नेत्र रोग</option>
+        <option>Dentist / दंत चिकित्सक</option>
+        <option>Psychiatrist / मनोचिकित्सक</option>
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preferred Time</label>
+        <select class="form-select">
+          <option>Morning (9-12)</option>
+          <option>Afternoon (12-3)</option>
+          <option>Evening (3-6)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Chief Complaint / Symptoms</label>
+      <input type="text" class="form-input" placeholder="Main problem describe karein">
+    </div>
+    <button class="form-btn" onclick="confirmAppointment()">✅ Confirm Appointment</button>
+  </div>
+</div>
+
+<!-- Vitals Modal -->
+<div class="modal-overlay" id="vitals-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📊 Update Patient Vitals</div>
+      <button class="modal-close" onclick="closeModal('vitals-modal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">❤️ Heart Rate (BPM)</label>
+        <input type="number" class="form-input" id="v-heart" placeholder="60-100 normal">
+      </div>
+      <div class="form-group">
+        <label class="form-label">🩺 Blood Pressure</label>
+        <input type="text" class="form-input" id="v-bp" placeholder="120/80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌡️ Temperature (°F)</label>
+        <input type="number" class="form-input" id="v-temp" placeholder="98.6">
+      </div>
+      <div class="form-group">
+        <label class="form-label">💨 Oxygen (SpO2 %)</label>
+        <input type="number" class="form-input" id="v-spo2" placeholder="95-100">
+      </div>
+      <div class="form-group">
+        <label class="form-label">⚖️ Weight (kg)</label>
+        <input type="number" class="form-input" id="v-weight" placeholder="Weight">
+      </div>
+      <div class="form-group">
+        <label class="form-label">📏 Height (cm)</label>
+        <input type="number" class="form-input" id="v-height" placeholder="Height">
+      </div>
+    </div>
+    <button class="form-btn" onclick="analyzeVitals()">🔍 Analyze Vitals</button>
+  </div>
+</div>
+
+<!-- Emergency Modal -->
+<div class="modal-overlay" id="emergency-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" style="color:var(--danger)">🚨 Emergency Help</div>
+      <button class="modal-close" onclick="closeModal('emergency-modal')">✕</button>
+    </div>
+    <div class="emergency-card">
+      <div class="emergency-card-title">🚑 Ambulance — Call Now</div>
+      <div class="emergency-number">108</div>
+      <div class="emergency-desc">24×7 Free Ambulance Service | Puri India mein free</div>
+      <button class="call-btn" onclick="showToast('Calling 108...', 'success')">📞 Call 108</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+      <div style="padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); text-align:center;">
+        <div style="font-size:22px">🏥</div>
+        <div style="font-weight:700; margin:4px 0">Health Helpline</div>
+        <div style="font-size:22px; font-weight:800; color:var(--primary)">104</div>
+      </div>
+      <div style="padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); text-align:center;">
+        <div style="font-size:22px">🆘</div>
+        <div style="font-weight:700; margin:4px 0">All Emergency</div>
+        <div style="font-size:22px; font-weight:800; color:var(--primary)">112</div>
+      </div>
+      <div style="padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); text-align:center;">
+        <div style="font-size:22px">🧠</div>
+        <div style="font-weight:700; margin:4px 0">Mental Health</div>
+        <div style="font-size:22px; font-weight:800; color:var(--primary)">14416</div>
+      </div>
+      <div style="padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); text-align:center;">
+        <div style="font-size:22px">👶</div>
+        <div style="font-weight:700; margin:4px 0">Child Helpline</div>
+        <div style="font-size:22px; font-weight:800; color:var(--primary)">1098</div>
+      </div>
+    </div>
+    <div style="background:#fff3e0; border-radius:var(--radius-sm); padding:12px; margin-top:12px; font-size:13px;">
+      <strong>⚠️ Important:</strong> Yeh chatbot emergency cases mein turant doctor ya ambulance se better nahi hai. Life threatening situation mein PEHLE 108 call karein.
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-text">Done!</span>
+</div>
+
+<script>
+// ── CONFIG ──
+const API_BASE = 'http://localhost:3001'; // Production mein aserver URL daalna
+let USE_REAL_API = true; // false karo to use built-in responses (demo mode)
+
+// ── STATE ──
+let lang = 'en';
+let isRecording = false;
+let recognition = null;
+let msgCount = 0;
+let conversationHistory = []; 
+let patientInfo = {};         // Current patient details
+
+// ── CHAT RESPONSES DATABASE ──
+const responses = {
+  symptom: {
+    en: {
+      fever: {
+        msg: `I understand you have a <strong>fever</strong>. Let me analyze your symptoms:`,
+        card: {
+          title: '🌡️ Fever Analysis',
+          items: [
+            { icon: '💊', text: 'Take Paracetamol (500mg) every 6 hours', severity: 'medium' },
+            { icon: '💧', text: 'Drink plenty of fluids (8-10 glasses/day)', severity: 'low' },
+            { icon: '🛏️', text: 'Rest and avoid strenuous activity', severity: 'low' },
+            { icon: '🌡️', text: 'If temp > 103°F, visit doctor immediately', severity: 'high' },
+          ]
+        },
+        options: ['Check temperature scale', 'Book doctor appointment', 'What medicines to avoid?']
+      },
+      chest: {
+        msg: `⚠️ <strong>Chest pain can be serious.</strong> Please provide more details:`,
+        emergency: true,
+        card: {
+          title: '❗ Chest Pain — Possible Causes',
+          items: [
+            { icon: '❤️', text: 'Cardiac issue — URGENT if crushing pain + sweating', severity: 'high' },
+            { icon: '🫁', text: 'Acidity / GERD — burning sensation', severity: 'medium' },
+            { icon: '🦴', text: 'Muscle strain — worsens with movement', severity: 'low' },
+            { icon: '😰', text: 'Anxiety / panic attack — with breathing difficulty', severity: 'medium' },
+          ]
+        },
+        options: ['Call ambulance 108', 'Acidity symptoms', 'Book cardiologist']
+      },
+      headache: {
+        msg: `I see you have a <strong>headache</strong>. Let me help you identify the type:`,
+        card: {
+          title: '🤕 Headache Assessment',
+          items: [
+            { icon: '💊', text: 'Mild: Paracetamol or Ibuprofen with water', severity: 'low' },
+            { icon: '😴', text: 'Rest in a dark, quiet room', severity: 'low' },
+            { icon: '💧', text: 'Could be dehydration — drink water first', severity: 'low' },
+            { icon: '🚨', text: 'Sudden severe headache needs emergency care', severity: 'high' },
+          ]
+        },
+        options: ['Migraine symptoms', 'Stress headache relief', 'Book neurologist']
+      }
+    }
+  },
+  appointment: `Great! I can help you book an appointment. Please choose your preferred option:`,
+  medicine: `I'll help you with medicine information. Please tell me the medicine name or condition.`,
+  firstaid: {
+    burn: `🔥 <strong>Burn First Aid Steps:</strong><br>1. Cool under running cold water for 10-20 min<br>2. Do NOT use ice, butter, or toothpaste<br>3. Cover with clean bandage<br>4. Seek medical help for severe burns`,
+    cut: `🩸 <strong>Cut/Wound First Aid:</strong><br>1. Apply direct pressure with clean cloth<br>2. Elevate the injured area<br>3. Clean gently with water<br>4. Apply antiseptic and bandage`,
+    choking: `😮‍💨 <strong>Choking First Aid:</strong><br>1. Ask "Are you choking?"<br>2. Give 5 back blows between shoulder blades<br>3. Give 5 abdominal thrusts (Heimlich)<br>4. Call 108 if object not removed`
+  },
+  default: {
+    en: [
+      `I understand you're asking about that. Can you describe your symptoms in more detail?`,
+      `Let me help you with that. Are you experiencing any pain or discomfort?`,
+      `For accurate assistance, could you tell me: 1) How long have you had this issue? 2) Any other symptoms?`,
+      `I'm here to help! Based on what you've told me, I recommend consulting a doctor. Would you like to book an appointment?`
+    ],
+    hi: [
+      `Main samajh gaya. Kya aap apne symptoms aur detail mein bata sakte hain?`,
+      `Aapki help ke liye main yahaan hoon. Kya aapko koi dard ya takleef ho rahi hai?`,
+      `Sahi madad ke liye bataiye: 1) Yeh problem kab se hai? 2) Koi aur symptoms?`,
+      `Aapki baat sun kar main suggest karunga ki ek doctor se milna better rahega. Kya appointment chahiye?`
+    ]
+  }
+};
+
+// ── RENDER FUNCTIONS ──
+function addMessage(content, type = 'bot', options = [], cardData = null, isEmergency = false) {
+  const chat = document.getElementById('chatMessages');
+  const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  msgCount++;
+
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.style.animationDelay = '0.1s';
+
+  let optionsHtml = options.length ? `
+    <div class="msg-options">
+      ${options.map(o => `<button class="msg-option-btn" onclick="sendOption('${o}')">${o}</button>`).join('')}
+    </div>` : '';
+
+  let cardHtml = '';
+  if (cardData) {
+    cardHtml = `
+      <div class="msg-card">
+        <div class="msg-card-title">${cardData.title}</div>
+        ${cardData.items.map(item => `
+          <div class="msg-card-item">
+            <span>${item.icon}</span>
+            <span>${item.text}</span>
+            <span class="severity-badge severity-${item.severity}">
+              ${item.severity === 'high' ? '🔴 Urgent' : item.severity === 'medium' ? '🟡 Monitor' : '🟢 Safe'}
+            </span>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  let emergencyHtml = '';
+  if (isEmergency) {
+    emergencyHtml = `
+      <div class="emergency-card">
+        <div class="emergency-card-title">🚨 Emergency Warning</div>
+        <p style="font-size:13px;margin-bottom:8px;">Chest pain serious ho sakta hai. Agar yeh symptoms hain toh turant ambulance bulayein:</p>
+        <div style="font-size:12px; margin-bottom:8px;">
+          ✓ Crushing chest pain &nbsp; ✓ Sweating &nbsp; ✓ Left arm pain &nbsp; ✓ Breathlessness
+        </div>
+        <div class="emergency-number">108</div>
+        <button class="call-btn" onclick="showToast('Calling 108 Emergency...', 'error')">📞 Call Ambulance 108</button>
+      </div>`;
+  }
+
+  if (type === 'bot') {
+    div.innerHTML = `
+      <div class="msg-avatar">🤖</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${content}</div>
+        ${cardHtml}
+        ${emergencyHtml}
+        ${optionsHtml}
+        <div class="msg-time">${now}</div>
+      </div>`;
+  } else {
+    div.innerHTML = `
+      <div class="msg-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2)">👤</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${content}</div>
+        <div class="msg-time">${now}</div>
+      </div>`;
+  }
+
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.id = 'typing';
+  div.innerHTML = `
+    <div class="msg-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:18px;">🤖</div>
+    <div class="typing-dots">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+// ── REAL API CALL ────────────────────────────────────────────────────────────
+async function callMediBotAPI(text) {
+  // Add user message to history
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const response = await fetch(`${API_BASE}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: conversationHistory,
+        patientInfo
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Server error');
+    }
+
+    removeTyping();
+
+    // Handle streaming response (SSE)
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '';
+
+    // Create streaming message bubble
+    const chat = document.getElementById('chatMessages');
+    const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.innerHTML = `
+      <div class="msg-avatar">🤖</div>
+      <div class="msg-content">
+        <div class="msg-bubble" id="streaming-bubble">...</div>
+        <div class="msg-time">${now}</div>
+      </div>`;
+    chat.appendChild(div);
+    const bubble = document.getElementById('streaming-bubble');
+    chat.scrollTop = chat.scrollHeight;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const data = JSON.parse(line.slice(6));
+          if (data.type === 'text') {
+            fullText += data.text;
+            // Convert markdown-like formatting to HTML
+            bubble.innerHTML = fullText
+              .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+              .replace(/\n/g, '<br>');
+            bubble.id = '';
+            chat.scrollTop = chat.scrollHeight;
+          }
+        } catch {}
+      }
+    }
+
+    // Add bot response to history
+    if (fullText) {
+      conversationHistory.push({ role: 'assistant', content: fullText });
+    }
+
+    // Check for appointment keywords in response
+    if (fullText.toLowerCase().includes('appointment') && fullText.toLowerCase().includes('book')) {
+      setTimeout(() => {
+        const optDiv = document.createElement('div');
+        optDiv.className = 'msg-options';
+        optDiv.innerHTML = `<button class="msg-option-btn" onclick="openModal('appointment-modal')">📅 Book Appointment Now</button>`;
+        div.querySelector('.msg-content').appendChild(optDiv);
+      }, 500);
+    }
+
+  } catch (error) {
+    removeTyping();
+    console.error('API Error:', error);
+
+    // Fallback to built-in responses if server not available
+    if (error.message.includes('fetch') || error.message.includes('Failed')) {
+      showToast('Server offline — using demo mode', 'error');
+      USE_REAL_API = false;
+      processMessageFallback(text);
+    } else {
+      addMessage(`⚠️ Error: ${error.message}. Please try again.`, 'bot');
+    }
+  }
+}
+
+// ── CORE LOGIC (Routes to API or Fallback) ────────────────────────────────────
+function processMessage(text) {
+  if (USE_REAL_API) {
+    callMediBotAPI(text);
+    return;
+  }
+  processMessageFallback(text);
+}
+
+function processMessageFallback(text) {
+  const lower = text.toLowerCase();
+  let delay = 1200 + Math.random() * 800;
+
+  showTyping();
+
+  setTimeout(() => {
+    removeTyping();
+
+    // Emergency detection
+    if (lower.includes('chest pain') || lower.includes('heart attack') || lower.includes('seene mein dard') || lower.includes('breathing') || lower.includes('saans')) {
+      addMessage(responses.symptom.en.chest.msg, 'bot',
+        responses.symptom.en.chest.options,
+        responses.symptom.en.chest.card,
+        responses.symptom.en.chest.emergency
+      );
+      return;
+    }
+
+    // Fever
+    if (lower.includes('fever') || lower.includes('bukhar') || lower.includes('bukhaar') || lower.includes('temperature')) {
+      addMessage(responses.symptom.en.fever.msg, 'bot',
+        responses.symptom.en.fever.options,
+        responses.symptom.en.fever.card
+      );
+      return;
+    }
+
+    // Headache
+    if (lower.includes('headache') || lower.includes('sar dard') || lower.includes('head') || lower.includes('migraine')) {
+      addMessage(responses.symptom.en.headache.msg, 'bot',
+        responses.symptom.en.headache.options,
+        responses.symptom.en.headache.card
+      );
+      return;
+    }
+
+    // Appointment
+    if (lower.includes('appointment') || lower.includes('book') || lower.includes('doctor') || lower.includes('milna')) {
+      addMessage(`📅 <strong>Appointment Booking</strong><br><br>Main aapko doctor appointment book karne mein help karunga.`, 'bot',
+        ['General Physician', 'Specialist Doctor', 'Emergency Walk-in', 'Online Consultation']
+      );
+      setTimeout(() => openModal('appointment-modal'), 500);
+      return;
+    }
+
+    // Medicine
+    if (lower.includes('medicine') || lower.includes('dawa') || lower.includes('paracetamol') || lower.includes('tablet') || lower.includes('dose')) {
+      addMessage(`💊 <strong>Medicine Information</strong><br><br>Please note: Koi bhi dawa lene se pehle doctor se consult zaroor karein.<br><br>Kaunsi medicine ke baare mein jaanna chahte hain?`, 'bot',
+        ['Paracetamol', 'Ibuprofen', 'Antacid', 'Cough Syrup', 'Antibiotic info']
+      );
+      return;
+    }
+
+    // Paracetamol specific
+    if (lower.includes('paracetamol')) {
+      addMessage(`💊 <strong>Paracetamol Information</strong>`, 'bot', [], {
+        title: '💊 Paracetamol — Complete Guide',
+        items: [
+          { icon: '📋', text: 'Adult dose: 500mg-1000mg every 4-6 hours', severity: 'low' },
+          { icon: '⏰', text: 'Maximum: 4000mg per day (8 tablets of 500mg)', severity: 'medium' },
+          { icon: '🍽️', text: 'Can be taken with or without food', severity: 'low' },
+          { icon: '⚠️', text: 'Avoid alcohol — liver damage risk', severity: 'high' },
+          { icon: '👶', text: 'Children: weight-based dosing — consult doctor', severity: 'medium' },
+        ]
+      });
+      return;
+    }
+
+    // First Aid
+    if (lower.includes('first aid') || lower.includes('burn') || lower.includes('jalana') || lower.includes('cut') || lower.includes('wound')) {
+      addMessage(lower.includes('burn') ? responses.firstaid.burn :
+                 lower.includes('cut') || lower.includes('wound') ? responses.firstaid.cut :
+                 `🩹 <strong>First Aid Guide</strong><br><br>Kaunsi situation ke liye first aid chahiye?`, 'bot',
+        ['Burn treatment', 'Cut/Wound', 'Choking', 'Fracture', 'Fainting', 'Snake bite']
+      );
+      return;
+    }
+
+    // Mental health
+    if (lower.includes('stress') || lower.includes('anxiety') || lower.includes('depression') || lower.includes('mental') || lower.includes('sad') || lower.includes('tension')) {
+      addMessage(`🧠 <strong>Mental Health Support</strong><br><br>Aapki baat sunna zaroori hai. Aap akele nahi hain.<br><br>
+        <strong>Turant help ke liye:</strong><br>
+        📞 iCall Helpline: <strong>9152987821</strong><br>
+        📞 Vandrevala Foundation: <strong>1860-2662-345</strong> (24×7)<br><br>
+        Kya aap mujhe bata sakte hain aap kaise feel kar rahe hain?`, 'bot',
+        ['Stress management tips', 'Book psychiatrist', 'Breathing exercises', 'Talk to someone']
+      );
+      return;
+    }
+
+    // Hospital
+    if (lower.includes('hospital') || lower.includes('clinic') || lower.includes('near')) {
+      addMessage(`🏥 <strong>Nearby Healthcare Facilities</strong><br><br>Aapke location ke paas yeh facilities available hain:`, 'bot', [], {
+        title: '📍 Nearby Hospitals',
+        items: [
+          { icon: '🏥', text: 'City General Hospital — 0.8 km | Open 24/7', severity: 'low' },
+          { icon: '🏥', text: 'Apollo Clinic — 1.2 km | Open till 9 PM', severity: 'low' },
+          { icon: '🏥', text: 'Govt. District Hospital — 2.1 km | 8AM-8PM', severity: 'low' },
+          { icon: '🧪', text: 'PathLab Diagnostics — 0.5 km | Reports in 2hr', severity: 'low' },
+        ]
+      });
+      return;
+    }
+
+    // Diabetes
+    if (lower.includes('sugar') || lower.includes('diabetes') || lower.includes('blood sugar')) {
+      addMessage(`🩸 <strong>Diabetes / Blood Sugar Information</strong>`, 'bot', [], {
+        title: '🩸 Blood Sugar Levels Guide',
+        items: [
+          { icon: '✅', text: 'Fasting: 70-100 mg/dL (Normal)', severity: 'low' },
+          { icon: '🟡', text: 'Fasting: 100-125 mg/dL (Prediabetes)', severity: 'medium' },
+          { icon: '🔴', text: 'Fasting: >126 mg/dL (Diabetes — consult doctor)', severity: 'high' },
+          { icon: '💉', text: 'Post-meal: <140 mg/dL (Normal)', severity: 'low' },
+          { icon: '🥗', text: 'Diet control + exercise is first step', severity: 'low' },
+        ]
+      });
+      return;
+    }
+
+    // Default response
+    const defaults = responses.default[lang];
+    const randomResponse = defaults[msgCount % defaults.length];
+    addMessage(randomResponse, 'bot', ['Book appointment', 'Check symptoms', 'Emergency help']);
+
+  }, delay);
+} // end processMessageFallback
+
+// ── UI FUNCTIONS ──
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage(text, 'user');
+  input.value = '';
+  input.style.height = 'auto';
+  processMessage(text);
+}
+
+function sendOption(text) { addMessage(text, 'user'); processMessage(text); }
+function sendSymptom(s) { addMessage(s, 'user'); processMessage(s); }
+function setInput(text) {
+  const input = document.getElementById('chatInput');
+  input.value = text;
+  input.focus();
+}
+
+function handleKeyDown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function quickAction(type) {
+  document.querySelectorAll('.quick-action').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const msgs = {
+    symptom: 'I want to check my symptoms',
+    appointment: 'I want to book a doctor appointment',
+    medicine: 'I need medicine information',
+    firstaid: 'I need first aid guidance',
+    mentalhealth: 'I need mental health support',
+    lab: 'I want to understand my lab reports'
+  };
+  if (msgs[type]) sendOption(msgs[type]);
+}
+
+// ── MODALS ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openEmergency() { openModal('emergency-modal'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ── APPOINTMENT ──
+function confirmAppointment() {
+  closeModal('appointment-modal');
+  showToast('✅ Appointment confirmed! SMS will be sent shortly.', 'success');
+  addMessage(`✅ <strong>Appointment Confirmed!</strong><br><br>
+    Aapka appointment successfully book ho gaya hai.<br>
+    📲 Confirmation SMS aapke phone par bheja gaya hai.<br><br>
+    <strong>Appointment ID:</strong> MED-${Math.floor(Math.random()*10000)}<br>
+    <strong>Reminder:</strong> 30 min pehle hospital pahunchen.<br>
+    <strong>Saath laayein:</strong> Aadhar card, previous reports`, 'bot');
+}
+
+function bookSlot(time) {
+  showToast(`Slot ${time} selected! Complete booking below.`, 'success');
+  openModal('appointment-modal');
+}
+
+// ── VITALS ──
+function analyzeVitals() {
+  closeModal('vitals-modal');
+  const heart = document.getElementById('v-heart').value;
+  const temp = document.getElementById('v-temp').value;
+  const spo2 = document.getElementById('v-spo2').value;
+
+  let items = [];
+  if (heart) {
+    const hr = parseInt(heart);
+    items.push({ icon: '❤️', text: `Heart Rate: ${heart} BPM — ${hr < 60 ? 'Low (Bradycardia)' : hr > 100 ? 'High (Tachycardia)' : 'Normal'}`, severity: hr < 60 || hr > 100 ? 'high' : 'low' });
+  }
+  if (temp) {
+    const t = parseFloat(temp);
+    items.push({ icon: '🌡️', text: `Temperature: ${temp}°F — ${t > 102 ? 'High Fever' : t > 99 ? 'Low Fever' : 'Normal'}`, severity: t > 102 ? 'high' : t > 99 ? 'medium' : 'low' });
+  }
+  if (spo2) {
+    const s = parseInt(spo2);
+    items.push({ icon: '💨', text: `SpO2: ${spo2}% — ${s < 90 ? 'Critical — Seek help immediately' : s < 95 ? 'Low — Monitor closely' : 'Normal'}`, severity: s < 90 ? 'high' : s < 95 ? 'medium' : 'low' });
+  }
+
+  if (items.length === 0) { showToast('Please enter at least one vital sign', 'error'); return; }
+
+  addMessage(`📊 <strong>Vitals Analysis Complete</strong><br>Aapke vitals ka analysis:`, 'bot', ['Book appointment', 'View health tips'], { title: '📊 Vitals Report', items });
+  showToast('Vitals analyzed successfully!', 'success');
+}
+
+// ── VOICE ──
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice input not supported in this browser', 'error'); return;
+  }
+  const btn = document.getElementById('voiceBtn');
+  if (!isRecording) {
+    recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onresult = (e) => {
+      document.getElementById('chatInput').value = e.results[0][0].transcript;
+    };
+    recognition.onend = () => { isRecording = false; btn.classList.remove('recording'); btn.textContent = '🎤'; };
+    recognition.start();
+    isRecording = true;
+    btn.classList.add('recording');
+    btn.textContent = '⏹️';
+    showToast('🎤 Listening... Speak now', 'success');
+  } else {
+    recognition.stop();
+  }
+}
+
+// ── LANGUAGE ──
+function setLang(l, btn) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const greet = l === 'hi' ?
+    `नमस्ते! 🙏 अब मैं हिंदी में बात कर सकता हूं।<br>आप अपनी समस्या हिंदी में बताइए।` :
+    `Switched to English! How can I help you today?`;
+  addMessage(greet, 'bot');
+}
+
+// ── ACCESSIBILITY ──
+function toggleFeature(cls, btn) {
+  document.body.classList.toggle(cls);
+  btn.classList.toggle('active');
+}
+
+// ── UTILS ──
+function clearChat() {
+  if (confirm('Chat clear karna chahte hain?')) {
+    document.getElementById('chatMessages').innerHTML = '';
+    showToast('Chat cleared', 'success');
+  }
+}
+
+function downloadChat() {
+  const msgs = document.querySelectorAll('.msg-bubble');
+  let text = 'MediBot Chat Transcript\n' + new Date().toLocaleString() + '\n\n';
+  msgs.forEach((m, i) => { text += `[${i % 2 === 0 ? 'Bot' : 'User'}]: ${m.innerText}\n\n`; });
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'medibot-chat.txt'; a.click();
+  showToast('Chat downloaded!', 'success');
+}
+
+function showHospitalDir(name) {
+  addMessage(`🏥 <strong>${name}</strong><br><br>Directions aur details ke liye Maps app open kar rahe hain...`, 'bot',
+    ['Call hospital', 'Get directions', 'View doctors', 'Book ambulance']
+  );
+}
+
+function showToast(text, type = '') {
+  const toast = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const toastText = document.getElementById('toast-text');
+  toast.className = `toast ${type}`;
+  icon.textContent = type === 'success' ? '✅' : type === 'error' ? '⚠️' : 'ℹ️';
+  toastText.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ── MUSIC ENGINE (Web Audio API — no external files needed) ──────────────────
+let audioCtx = null;
+let musicPlaying = false;
+let masterGain = null;
+let activeNodes = [];
+let vizInterval = null;
+
+// Track definitions — frequencies aur mood
+const TRACKS = {
+  healing: {
+    name: '🌿 Healing Vibes',
+    color: '#00b894',
+    layers: [
+      { type: 'sine',     freq: 174,  gain: 0.12, detune: 0   },
+      { type: 'sine',     freq: 285,  gain: 0.08, detune: 5   },
+      { type: 'sine',     freq: 396,  gain: 0.06, detune: -5  },
+      { type: 'triangle', freq: 528,  gain: 0.05, detune: 0   },
+      { type: 'sine',     freq: 0.1,  gain: 0.04, detune: 0, lfo: true, target: 174 },
+    ]
+  },
+  calm: {
+    name: '🌊 Ocean Calm',
+    color: '#74b9ff',
+    layers: [
+      { type: 'sine',     freq: 136.1, gain: 0.15, detune: 0  },
+      { type: 'sine',     freq: 272.2, gain: 0.08, detune: 3  },
+      { type: 'triangle', freq: 68,    gain: 0.10, detune: -2 },
+      { type: 'sine',     freq: 0.05,  gain: 0.06, detune: 0, lfo: true, target: 136.1 },
+      { type: 'sawtooth', freq: 40,    gain: 0.03, detune: 0  },
+    ]
+  },
+  nature: {
+    name: '🌲 Forest Peace',
+    color: '#55efc4',
+    layers: [
+      { type: 'sine',     freq: 432,   gain: 0.08, detune: 0  },
+      { type: 'sine',     freq: 216,   gain: 0.10, detune: 7  },
+      { type: 'triangle', freq: 108,   gain: 0.12, detune: -7 },
+      { type: 'sine',     freq: 0.08,  gain: 0.05, detune: 0, lfo: true, target: 432 },
+      { type: 'sine',     freq: 864,   gain: 0.03, detune: 4  },
+    ]
+  },
+  meditation: {
+    name: '🧘 Deep Meditation',
+    color: '#a29bfe',
+    layers: [
+      { type: 'sine',     freq: 40,    gain: 0.18, detune: 0  },
+      { type: 'sine',     freq: 80,    gain: 0.10, detune: 2  },
+      { type: 'triangle', freq: 120,   gain: 0.07, detune: -3 },
+      { type: 'sine',     freq: 0.03,  gain: 0.08, detune: 0, lfo: true, target: 40  },
+      { type: 'sine',     freq: 0.07,  gain: 0.05, detune: 0, lfo: true, target: 80  },
+    ]
+  },
+  piano: {
+    name: '🎹 Soft Piano',
+    color: '#fdcb6e',
+    layers: [
+      { type: 'sine',     freq: 261.6, gain: 0.10, detune: 0  },
+      { type: 'sine',     freq: 329.6, gain: 0.08, detune: 0  },
+      { type: 'sine',     freq: 392,   gain: 0.07, detune: 0  },
+      { type: 'triangle', freq: 523.2, gain: 0.05, detune: 2  },
+      { type: 'sine',     freq: 0.12,  gain: 0.04, detune: 0, lfo: true, target: 261.6 },
+    ]
+  }
+};
+
+let currentTrack = 'healing';
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = parseFloat(document.getElementById('musicVol').value);
+  masterGain.connect(audioCtx.destination);
+}
+
+function playTrack(trackKey) {
+  stopAllNodes();
+  const track = TRACKS[trackKey];
+  if (!track) return;
+
+  track.layers.forEach(layer => {
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    osc.type = layer.type;
+    gainNode.gain.value = layer.gain;
+
+    if (layer.lfo) {
+      // LFO — dheere dheere frequency badlata hai (shimmer effect)
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = layer.freq;
+      lfoGain.gain.value = 8;
+      lfo.connect(lfoGain);
+
+      const carrier = audioCtx.createOscillator();
+      carrier.type = 'sine';
+      carrier.frequency.value = layer.target;
+      carrier.detune.value = layer.detune;
+      lfoGain.connect(carrier.frequency);
+
+      carrier.connect(gainNode);
+      gainNode.connect(masterGain);
+
+      // Slow fade in
+      gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(layer.gain, audioCtx.currentTime + 3);
+
+      lfo.start();
+      carrier.start();
+      activeNodes.push(lfo, carrier, gainNode);
+    } else {
+      osc.frequency.value = layer.freq;
+      osc.detune.value = layer.detune;
+      osc.connect(gainNode);
+      gainNode.connect(masterGain);
+
+      // Slow fade in
+      gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(layer.gain, audioCtx.currentTime + 2);
+
+      osc.start();
+      activeNodes.push(osc, gainNode);
+    }
+  });
+}
+
+function stopAllNodes() {
+  activeNodes.forEach(node => {
+    try {
+      if (node.stop) node.stop();
+      node.disconnect();
+    } catch {}
+  });
+  activeNodes = [];
+}
+
+function toggleMusic() {
+  initAudio();
+
+  const btn = document.getElementById('musicPlayBtn');
+  const bars = document.querySelectorAll('.music-bar');
+
+  if (!musicPlaying) {
+    // Resume context if suspended (browser autoplay policy)
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    playTrack(currentTrack);
+    musicPlaying = true;
+    btn.textContent = '⏸';
+    btn.classList.add('playing');
+    bars.forEach(b => b.classList.add('active'));
+
+    // Visualizer animation
+    vizInterval = setInterval(() => {
+      bars.forEach(b => {
+        const h = 3 + Math.random() * 13;
+        b.style.height = h + 'px';
+      });
+    }, 120);
+
+    showToast('🎵 ' + TRACKS[currentTrack].name + ' — Playing', 'success');
+  } else {
+    stopMusic();
+  }
+}
+
+function stopMusic() {
+  const btn = document.getElementById('musicPlayBtn');
+  const bars = document.querySelectorAll('.music-bar');
+
+  // Fade out
+  if (masterGain) {
+    masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.5);
+    setTimeout(() => stopAllNodes(), 1600);
+  }
+
+  musicPlaying = false;
+  btn.textContent = '▶';
+  btn.classList.remove('playing');
+  bars.forEach(b => { b.classList.remove('active'); b.style.height = '4px'; });
+  clearInterval(vizInterval);
+}
+
+function changeTrack(trackKey) {
+  currentTrack = trackKey;
+  document.getElementById('musicTrackName').textContent = TRACKS[trackKey].name;
+
+  const bar = document.getElementById('mb1');
+  bar.style.background = TRACKS[trackKey].color;
+
+  if (musicPlaying) {
+    stopAllNodes();
+    playTrack(trackKey);
+    showToast('🎵 ' + TRACKS[trackKey].name, 'success');
+  }
+}
+
+function setVolume(val) {
+  if (masterGain) {
+    masterGain.gain.linearRampToValueAtTime(parseFloat(val), audioCtx ? audioCtx.currentTime + 0.1 : 0);
+  }
+}
+
+// ── INIT ──
+// Keyboard shortcut
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+</script>
+</body>
+</html>
